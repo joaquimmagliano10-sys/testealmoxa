@@ -301,6 +301,40 @@
     .wrap{ padding:12px; }
     .productsGrid{ grid-template-columns:1fr; }
   }
+
+  /* ===== Itens compactos (SÓ NO CELULAR / página Itens) ===== */
+  @media (max-width: 760px){
+    .productsGrid.compact5{
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+    }
+    .productsGrid.compact5 .card{
+      border-radius: 12px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+      cursor: pointer;
+    }
+    .productsGrid.compact5 .cardImg{
+      height: 70px !important;
+    }
+    .productsGrid.compact5 .cardBody{
+      padding: 8px !important;
+    }
+    .productsGrid.compact5 .title{
+      font-size: 12px !important;
+      line-height: 1.1;
+      margin: 0;
+    }
+    .productsGrid.compact5 .meta,
+    .productsGrid.compact5 .stock,
+    .productsGrid.compact5 .actions,
+    .productsGrid.compact5 .hint{
+      display: none !important;
+    }
+    .productsGrid.compact5 .badge{
+      font-size: 10px !important;
+      padding: 2px 8px !important;
+    }
+  }
 </style>
 </head>
 
@@ -708,6 +742,18 @@
   </div>
 </div>
 
+<!-- ======== MODAL ITEM (VISUALIZAR GRANDE) ======== -->
+<div class="backdrop" id="itemBackdrop">
+  <div class="modal">
+    <div class="modalHeader">
+      <div id="itemModalTitle">Item</div>
+      <button class="ghost" onclick="fecharItemModal()">Fechar</button>
+    </div>
+    <div class="modalBody" id="itemModalBody"></div>
+    <div class="modalFooter" id="itemModalFooter"></div>
+  </div>
+</div>
+
 <script>
 /* ================== STORAGE ================== */
 const STORAGE_KEY = "ALMOX_ERP_V8_QTD_CADASTRO_MOBILE_MENU";
@@ -872,7 +918,6 @@ async function fileToCompressedDataURL(file, opts = {}){
   ctx.drawImage(img, 0, 0, nw, nh);
 
   const out = canvas.toDataURL(mime, quality);
-
   canvas.width = 1; canvas.height = 1;
   return out;
 }
@@ -1072,6 +1117,7 @@ function aplicarLayoutMobile(){
       tabEstoque.style.display = "block";
       if(pesquisa) pesquisa.style.display = "block";
       if(lista) lista.style.display = "grid";
+      renderProdutos(); // garante aplicar classe compact
     }
     if(v === "dashboard"){
       tabEstoque.style.display = "block";
@@ -1096,12 +1142,70 @@ function aplicarLayoutMobile(){
     if(lista) lista.style.display = "grid";
     if(dash) dash.style.display = "block";
 
+    // remove modo compacto
+    if(lista) lista.classList.remove("compact5");
+
     // se estiver em mobile view, força voltar pro estoque no desktop
     setTab("estoque");
     toggleDrawer(false);
   }
 }
 window.addEventListener("resize", aplicarLayoutMobile);
+
+/* ================== ITENS COMPACTOS + MODAL ITEM ================== */
+function isMobileItensView(){
+  return isMobile() && (state.mobileView === "itens");
+}
+function abrirItemModal(id){
+  const p = state.produtos.find(x=>x.id===id);
+  if(!p) return;
+
+  document.getElementById("itemModalTitle").textContent = `${p.nome} (${p.id})`;
+
+  const un = unidadeParaExibirProduto(p);
+  const img = p.imagemBase64 || placeholderImg();
+
+  document.getElementById("itemModalBody").innerHTML = `
+    <div class="card" style="box-shadow:none; border:none;">
+      <div class="cardImg" style="height:220px;">
+        <img src="${img}" alt="${escapeHtml(p.nome)}">
+      </div>
+      <div class="cardBody">
+        <h4 class="title" style="font-size:18px;">${escapeHtml(p.nome)}</h4>
+        <div class="meta" style="margin-top:8px;">
+          <span class="badge">${escapeHtml(p.categoria)}</span>
+          <span class="mono">${escapeHtml(p.id)}</span>
+        </div>
+        <div class="meta">
+          <span>Unidade: ${escapeHtml(un)}</span>
+          <span>Cadastro: ${escapeHtml(p.unidade || "un")}</span>
+          <span>Local: ${escapeHtml(p.localizacao || "-")}</span>
+        </div>
+
+        <div class="stock" style="margin-top:12px;">
+          <div>
+            <div class="hint" style="margin-top:0">Estoque</div>
+            <strong>${formatNumber(p.estoque)} ${escapeHtml(un)}</strong>
+          </div>
+        </div>
+
+        <div class="hint" style="margin-top:10px;">Atualizado: ${escapeHtml(p.updatedAt || "-")}</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("itemModalFooter").innerHTML = `
+    <button class="ghost" onclick="entradaEstoque('${p.id}')">+ Entrada</button>
+    <button class="ghost" onclick="saidaEstoque('${p.id}')">- Saída</button>
+    <button class="secondary" onclick="abrirEdit('${p.id}')">Editar</button>
+    <button class="danger" onclick="excluirProduto('${p.id}'); fecharItemModal();">Excluir</button>
+  `;
+
+  document.getElementById("itemBackdrop").style.display = "flex";
+}
+function fecharItemModal(){
+  document.getElementById("itemBackdrop").style.display = "none";
+}
 
 /* ================== LOCAL / PRATELEIRA ================== */
 function limparFiltroLocal(){
@@ -1311,7 +1415,6 @@ async function cadastrarProduto(){
       if(isMobile()){
         prod.imagemBase64 = await fileToCompressedDataURL(file, { maxW:1280, maxH:1280, quality:0.72 });
       }else{
-        // desktop: original (sem compressão)
         const reader = new FileReader();
         prod.imagemBase64 = await new Promise((resolve,reject)=>{
           reader.onload = (e)=>resolve(e.target.result);
@@ -1358,7 +1461,7 @@ function entradaEstoque(id){
   atualizarTudo();
 }
 
-/* ================== SAÍDA COM FOTO OBRIGATÓRIA (com compressão no celular) ================== */
+/* ================== SAÍDA COM FOTO OBRIGATÓRIA ================== */
 let pendingSaida = null;
 
 function saidaEstoque(id){
@@ -1640,8 +1743,14 @@ function renderProdutos(){
 
   document.getElementById("contador").textContent = `Mostrando ${lista.length} de ${state.produtos.length} produto(s).`;
 
+  // === modo compacto 5x (somente celular na página Itens) ===
+  const grid = document.getElementById("lista");
+  if(grid){
+    grid.classList.toggle("compact5", isMobileItensView());
+  }
+
   document.getElementById("lista").innerHTML = lista.map(p=>`
-    <div class="card">
+    <div class="card" ${isMobileItensView() ? `onclick="abrirItemModal('${p.id}')"` : ""}>
       <div class="cardImg"><img src="${p.imagemBase64 || placeholderImg()}" alt="${escapeHtml(p.nome)}"></div>
       <div class="cardBody">
         <h4 class="title">${escapeHtml(p.nome)}</h4>
@@ -1661,14 +1770,14 @@ function renderProdutos(){
             <strong>${formatNumber(p.estoque)} ${escapeHtml(unidadeParaExibirProduto(p))}</strong>
           </div>
           <div class="row" style="gap:8px">
-            <button class="ghost" onclick="entradaEstoque('${p.id}')">+ Entrada</button>
-            <button class="ghost" onclick="saidaEstoque('${p.id}')">- Saída</button>
+            <button class="ghost" onclick="event.stopPropagation(); entradaEstoque('${p.id}')">+ Entrada</button>
+            <button class="ghost" onclick="event.stopPropagation(); saidaEstoque('${p.id}')">- Saída</button>
           </div>
         </div>
 
         <div class="actions">
-          <button class="secondary" onclick="abrirEdit('${p.id}')">Editar</button>
-          <button class="danger" onclick="excluirProduto('${p.id}')">Excluir</button>
+          <button class="secondary" onclick="event.stopPropagation(); abrirEdit('${p.id}')">Editar</button>
+          <button class="danger" onclick="event.stopPropagation(); excluirProduto('${p.id}')">Excluir</button>
         </div>
 
         <div class="hint">Atualizado: ${escapeHtml(p.updatedAt || "-")}</div>
