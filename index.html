@@ -129,6 +129,7 @@
 
   .wrap{ max-width:1200px; margin:0 auto; padding:18px; }
 
+  /* ===== Tabs (desktop) ===== */
   .tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
 
   .tabBtn{
@@ -301,20 +302,8 @@
     .menuBtn{ display:inline-flex; align-items:center; justify-content:center; }
     .wrap{ padding:12px; }
     .productsGrid{ grid-template-columns:1fr; }
-  }
-
-  /* ===== Mobile-only helper panel ===== */
-  .mobileHomeHint{
-    display:none;
-    margin-top:12px;
-    padding:12px;
-    border:1px dashed #cfd6de;
-    border-radius:12px;
-    background:#fff;
-    color:#111827;
-  }
-  @media (max-width: 760px){
-    .mobileHomeHint{ display:block; }
+    /* no mobile vamos esconder os tabs e controlar tudo pelo menu */
+    .tabs{ display:none; }
   }
 </style>
 </head>
@@ -352,14 +341,23 @@
     <span class="drawerChip" id="chipUserMobile">—</span>
 
     <div class="drawerNav">
-      <!-- ✅ PEDIDO: dashboard e itens dentro do menu -->
+      <!-- ✅ NOVO: Principal -->
+      <button class="ghost" id="btnPrincipalMobile" onclick="abrirMobilePagina('principal')">Principal</button>
       <button class="ghost" id="btnItensMobile" onclick="abrirMobilePagina('itens')">Itens</button>
       <button class="ghost" id="btnDashboardMobile" onclick="abrirMobilePagina('dashboard')">Dashboard</button>
     </div>
 
     <hr class="drawerSep">
 
-    <!-- Admin actions (só admin vê) -->
+    <!-- ✅ NOVO: Relatórios e Usuários dentro do menu (somente ADMIN) -->
+    <div class="drawerNav" id="drawerAdminNav" style="display:none;">
+      <button class="ghost" onclick="abrirMobilePagina('relatorios')">Relatórios</button>
+      <button class="ghost" onclick="abrirMobilePagina('usuarios')">Usuários</button>
+    </div>
+
+    <hr class="drawerSep" id="drawerAdminSep" style="display:none;">
+
+    <!-- Admin actions (export/import) (somente admin) -->
     <div class="drawerNav">
       <button class="ghost" id="btnExportCSVMobile" onclick="exportarCSVHistorico()">Exportar CSV</button>
       <button class="ghost" id="btnBackupJSONMobile" onclick="exportarJSON()">Backup JSON</button>
@@ -368,13 +366,14 @@
     </div>
 
     <div class="hint" style="margin-top:auto">
-      No celular, a tela inicial fica limpa. Use o menu ☰ para abrir <b>Itens</b> ou <b>Dashboard</b>.
+      No celular, use ☰ para navegar entre <b>Principal</b>, <b>Itens</b>, <b>Dashboard</b> e (Admin) <b>Relatórios</b>/<b>Usuários</b>.
     </div>
   </div>
 </div>
 
 <div class="wrap">
 
+  <!-- Tabs (DESKTOP) -->
   <div class="tabs">
     <button class="tabBtn active" id="tabBtnEstoque" onclick="setTab('estoque')">Estoque</button>
     <button class="tabBtn" id="tabBtnRelatorios" onclick="setTab('relatorios')">Relatórios</button>
@@ -383,13 +382,9 @@
 
   <!-- ======== ABA ESTOQUE ======== -->
   <div id="tabEstoque">
-    <div class="mobileHomeHint" id="mobileHomeHint">
-      <b>Celular:</b> toque em ☰ e escolha <b>Itens</b> ou <b>Dashboard</b>.
-    </div>
-
     <div class="gridTop">
       <div class="panel" id="estoquePanelLeft">
-        <!-- ✅ Separado: CADASTRO (desktop continua normal; mobile fica oculto) -->
+        <!-- ✅ PRINCIPAL (mobile): só cadastro -->
         <div id="cadastroArea">
           <h3>Cadastro de Produto</h3>
 
@@ -423,12 +418,11 @@
           <div class="hint">
             Dica: Se a unidade for <b>10L</b>, o sistema permite retirar <b>5L</b>, <b>2,5L</b>, etc. (controle por litros).
           </div>
-
-          <hr>
         </div>
 
-        <!-- ✅ Separado: PESQUISA (no mobile aparece dentro da página "Itens") -->
-        <div id="pesquisaArea">
+        <!-- ✅ ITENS (mobile): pesquisa + prateleira -->
+        <div id="pesquisaArea" style="margin-top:12px;">
+          <hr>
           <h3>Pesquisar / Filtrar</h3>
           <div class="row">
             <input id="busca" placeholder="Buscar por nome, categoria ou ID..." style="flex:1; min-width:260px;">
@@ -506,6 +500,7 @@
       </div>
     </div>
 
+    <!-- ✅ ITENS CADASTRADOS (mostra só na página ITENS no mobile) -->
     <div class="productsGrid" id="lista"></div>
   </div>
 
@@ -716,7 +711,7 @@
 
 <script>
 /* ================== STORAGE ================== */
-const STORAGE_KEY = "ALMOX_ERP_V8_QTD_CADASTRO_MOBILE_MENU";
+const STORAGE_KEY = "ALMOX_ERP_V9_MOBILE_PAGES_DRAWER";
 let state = {
   lastId: 0,
   produtos: [],
@@ -724,7 +719,7 @@ let state = {
   historico: [],
   users: [],
   session: null,
-  mobileView: null // ✅ novo: "itens" | "dashboard" | null (só mobile)
+  mobileView: null // "principal" | "itens" | "dashboard" | "relatorios" | "usuarios" | null
 };
 
 function salvar(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -790,33 +785,45 @@ function garantirSemCategoria(){
   if(!state.categorias.includes("SEM CATEGORIA")) state.categorias.push("SEM CATEGORIA");
 }
 
-/* ================== MOBILE (itens/dashboard) ================== */
-function isMobile(){
-  return window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
-}
+/* ================== MOBILE NAV ================== */
+function isMobile(){ return window.matchMedia && window.matchMedia("(max-width: 760px)").matches; }
 
 function toggleMobileMenu(){
   const b = document.getElementById("drawerBackdrop");
   if(!b) return;
   b.style.display = (b.style.display === "none" || !b.style.display) ? "block" : "none";
 }
-function closeMobileMenuByBackdrop(ev){
-  // clique fora do drawer fecha
-  const b = document.getElementById("drawerBackdrop");
-  if(b) b.style.display = "none";
-}
+function closeMobileMenuByBackdrop(){ const b = document.getElementById("drawerBackdrop"); if(b) b.style.display = "none"; }
 
 function abrirMobilePagina(view){
-  // ✅ view: "itens" | "dashboard"
   if(!isMobile()) return;
-
+  // bloqueia rel/usuarios se não for admin
+  if((view === "relatorios" || view === "usuarios") && !isAdmin()){
+    alert("Somente ADMIN pode acessar.");
+    return;
+  }
   state.mobileView = view;
   salvar();
   aplicarLayoutMobile();
   toggleMobileMenu();
-
-  // scroll pro topo do conteúdo
+  // atualiza o "nome azul" (tabs -> vamos reaproveitar o botão azul do estoque no desktop)
+  setMobileTitle(view);
   document.getElementById("tabEstoque").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function setMobileTitle(view){
+  const map = {
+    principal: "Principal",
+    itens: "Itens",
+    dashboard: "Dashboard",
+    relatorios: "Relatórios",
+    usuarios: "Usuários"
+  };
+  const label = map[view] || "Principal";
+
+  // no desktop isso não mexe; no mobile a gente troca o texto do botão ativo (Estoque)
+  const btn = document.getElementById("tabBtnEstoque");
+  if(btn) btn.textContent = label;
 }
 
 function aplicarLayoutMobile(){
@@ -826,55 +833,86 @@ function aplicarLayoutMobile(){
   const chipM = document.getElementById("chipUserMobile");
   if(chipM) chipM.textContent = chipText;
 
-  // mostra/oculta ações admin no drawer
+  // admin nav
+  const adminNav = document.getElementById("drawerAdminNav");
+  const adminSep = document.getElementById("drawerAdminSep");
+  if(adminNav) adminNav.style.display = isAdmin() ? "flex" : "none";
+  if(adminSep) adminSep.style.display = isAdmin() ? "block" : "none";
+
+  // ações admin (export/import) no drawer
   const adminBtns = ["btnExportCSVMobile","btnBackupJSONMobile","btnImportJSONMobile"];
   adminBtns.forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.style.display = isAdmin() ? "inline-flex" : "none";
   });
 
-  // ✅ comportamento pedido: NO CELULAR a tela inicial não mostra dashboard nem itens
+  // áreas
   const cadastro = document.getElementById("cadastroArea");
   const pesquisa = document.getElementById("pesquisaArea");
   const dash = document.getElementById("dashboardPanel");
   const lista = document.getElementById("lista");
-  const hint = document.getElementById("mobileHomeHint");
 
   if(isMobile()){
-    // no celular: cadastro sempre escondido (pedido: pesquisa sem cadastro)
-    if(cadastro) cadastro.style.display = "none";
+    // no mobile os tabs somem e a navegação é via drawer.
+    // comportamento pedido:
+    // Principal: só cadastro (sem itens, sem dashboard, sem pesquisa)
+    // Itens: pesquisa + lista
+    // Dashboard: dashboard
+    // Relatórios: mostra tabRelatorios
+    // Usuários: mostra tabUsuarios
 
-    const v = state.mobileView; // "itens" | "dashboard" | null
-    if(v === "itens"){
+    // garante que estamos na área "estoque" (container principal)
+    document.getElementById("tabRelatorios").style.display = "none";
+    document.getElementById("tabUsuarios").style.display = "none";
+    document.getElementById("tabEstoque").style.display = "block";
+
+    // define default
+    if(!state.mobileView) state.mobileView = "principal";
+
+    const v = state.mobileView;
+    setMobileTitle(v);
+
+    if(v === "principal"){
+      if(cadastro) cadastro.style.display = "block";
+      if(pesquisa) pesquisa.style.display = "none";
+      if(lista) lista.style.display = "none";
+      if(dash) dash.style.display = "none";
+    }else if(v === "itens"){
+      if(cadastro) cadastro.style.display = "none";
       if(pesquisa) pesquisa.style.display = "block";
       if(lista) lista.style.display = "grid";
       if(dash) dash.style.display = "none";
-      if(hint) hint.style.display = "none";
     }else if(v === "dashboard"){
+      if(cadastro) cadastro.style.display = "none";
       if(pesquisa) pesquisa.style.display = "none";
       if(lista) lista.style.display = "none";
       if(dash) dash.style.display = "block";
-      if(hint) hint.style.display = "none";
-    }else{
-      // tela inicial limpa
-      if(pesquisa) pesquisa.style.display = "none";
-      if(lista) lista.style.display = "none";
-      if(dash) dash.style.display = "none";
-      if(hint) hint.style.display = "block";
+    }else if(v === "relatorios"){
+      // troca para a aba relatórios (somente admin)
+      document.getElementById("tabEstoque").style.display = "none";
+      document.getElementById("tabUsuarios").style.display = "none";
+      document.getElementById("tabRelatorios").style.display = "block";
+      renderHistorico();
+    }else if(v === "usuarios"){
+      document.getElementById("tabEstoque").style.display = "none";
+      document.getElementById("tabRelatorios").style.display = "none";
+      document.getElementById("tabUsuarios").style.display = "block";
+      renderUsuarios();
     }
   }else{
-    // desktop: tudo normal
+    // desktop: volta tudo normal (tabs reais)
+    setMobileTitle("estoque");
+    state.mobileView = null;
+    document.getElementById("tabEstoque").style.display = "block";
     if(cadastro) cadastro.style.display = "block";
     if(pesquisa) pesquisa.style.display = "block";
     if(lista) lista.style.display = "grid";
     if(dash) dash.style.display = "block";
-    if(hint) hint.style.display = "none";
-    state.mobileView = null; // não mantém "modo mobile" no desktop
   }
 }
 window.addEventListener("resize", aplicarLayoutMobile);
 
-/* ================== UNIDADES / LITROS (inclui "10L") ================== */
+/* ================== UNIDADES / LITROS ================== */
 function parseUnidade(unidadeRaw){
   const u = (unidadeRaw || "").trim();
   const ul = u.toLowerCase().replace(/\s+/g,"");
@@ -978,7 +1016,7 @@ function entrar(){
 }
 function sair(){ state.session = null; salvar(); location.reload(); }
 
-/* ================== TABS / PERMISSÕES ================== */
+/* ================== TABS / PERMISSÕES (DESKTOP) ================== */
 function setTab(tab){
   if(!isAdmin()) tab = "estoque";
 
@@ -994,6 +1032,11 @@ function setTab(tab){
   document.getElementById("tabBtnRelatorios").classList.toggle("active", tab==="relatorios");
   document.getElementById("tabBtnUsuarios").classList.toggle("active", tab==="usuarios");
 
+  // texto no desktop volta "Estoque"
+  if(!isMobile()){
+    document.getElementById("tabBtnEstoque").textContent = "Estoque";
+  }
+
   if(tab==="relatorios") renderHistorico();
   if(tab==="usuarios") renderUsuarios();
 }
@@ -1007,7 +1050,7 @@ function atualizarUIPosLogin(){
   if(!isAdmin()){
     document.getElementById("tabBtnRelatorios").style.display = "none";
     document.getElementById("tabBtnUsuarios").style.display = "none";
-    setTab("estoque");
+    if(!isMobile()) setTab("estoque");
   }else{
     document.getElementById("tabBtnRelatorios").style.display = "inline-block";
     document.getElementById("tabBtnUsuarios").style.display = "inline-block";
@@ -1221,6 +1264,8 @@ function cadastrarProduto(){
     atualizarDatalistCategorias();
     atualizarTudo();
     limparCampos();
+    // se estiver no mobile e em "itens", atualiza lista; se estiver no principal, não mostra itens mesmo assim
+    aplicarLayoutMobile();
   };
 
   if(file){
@@ -1478,7 +1523,7 @@ function atualizarTudo(){
   renderPrateleira();
   if(isAdmin()) renderHistorico();
   if(isAdmin()) renderUsuarios();
-  aplicarLayoutMobile(); // ✅ garante que o layout mobile aplica depois de render
+  aplicarLayoutMobile();
 }
 
 /* ================== RENDER PRODUTOS ================== */
@@ -1555,7 +1600,6 @@ function limparFiltrosRel(){
   document.getElementById("relAcao").value = "";
   renderHistorico();
 }
-
 function getHistoricoFiltrado(){
   const termo = normLower(document.getElementById("relBusca").value || "");
   const acao = norm(document.getElementById("relAcao").value || "");
@@ -1570,7 +1614,6 @@ function getHistoricoFiltrado(){
   }
   return linhas;
 }
-
 function renderHistorico(){
   const tbody = document.getElementById("tabelaHistorico");
   const cont = document.getElementById("relContador");
@@ -1601,7 +1644,6 @@ function renderHistorico(){
 
   cont.textContent = `Registros: ${linhas.length} (total: ${state.historico.length})`;
 }
-
 function verFotoHistorico(idx){
   const linhas = getHistoricoFiltrado();
   const x = linhas[idx];
@@ -1612,7 +1654,6 @@ function verFotoHistorico(idx){
   document.getElementById("viewFotoMeta").textContent = `${x.data} • ${x.usuario} • ${x.acao} • ${x.produtoNome} • Quem pegou: ${x.quemPegou}`;
   document.getElementById("viewFotoBackdrop").style.display = "flex";
 }
-
 function fecharViewFoto(){ document.getElementById("viewFotoBackdrop").style.display = "none"; }
 
 function limparHistorico(){
@@ -1622,7 +1663,6 @@ function limparHistorico(){
   salvar();
   renderHistorico();
 }
-
 function exportarCSVHistorico(){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1655,7 +1695,6 @@ function exportarCSVHistorico(){
 
 /* ================== USUÁRIOS ================== */
 function contarAdmins(){ return state.users.filter(u=>u.role==="ADMIN").length; }
-
 function renderUsuarios(){
   const tbody = document.getElementById("tabelaUsuarios");
   if(!tbody) return;
@@ -1676,7 +1715,6 @@ function renderUsuarios(){
     `;
   }).join("");
 }
-
 function criarUsuario(){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1698,7 +1736,6 @@ function criarUsuario(){
 
   renderUsuarios();
 }
-
 function removerUsuario(username){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1714,7 +1751,6 @@ function removerUsuario(username){
   logEvento({acao:"REMOVEU_USUARIO", detalhes:`Removeu usuário ${username}`});
   renderUsuarios();
 }
-
 function resetSenhaUsuario(username){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1746,7 +1782,6 @@ function exportarJSON(){
   a.remove();
   URL.revokeObjectURL(url);
 }
-
 function importarJSON(){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1767,7 +1802,7 @@ function importarJSON(){
         state = obj;
         state.lastId = state.lastId || 0;
         state.session = state.session || null;
-        state.mobileView = state.mobileView || null;
+        state.mobileView = state.mobileView || "principal";
         garantirSemCategoria();
         salvar();
         alert("Backup importado.");
@@ -1811,8 +1846,15 @@ if((state.users || []).length === 0){
 
 atualizarDatalistCategorias();
 atualizarTudo();
+
+// ✅ no mobile: começa na página "Principal" (cadastro)
+if(isMobile() && !state.mobileView){
+  state.mobileView = "principal";
+  salvar();
+}
 aplicarLayoutMobile();
 </script>
 
 </body>
 </html>
+
