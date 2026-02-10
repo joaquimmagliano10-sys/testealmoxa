@@ -58,78 +58,8 @@
     border-radius:10px;
   }
 
-  /* ===== Drawer (mobile) ===== */
-  .drawerBackdrop{
-    position:fixed; inset:0;
-    background:rgba(0,0,0,.45);
-    display:none;
-    z-index:2500;
-  }
-  .drawer{
-    position:absolute;
-    top:0; left:0;
-    height:100%;
-    width:min(320px, 88vw);
-    background:#fff;
-    border-right:1px solid var(--border);
-    box-shadow:var(--shadow);
-    padding:14px;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-  }
-  .drawerHeader{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    padding-bottom:10px;
-    border-bottom:1px solid var(--border);
-  }
-  .drawerTitle{
-    font-weight:900;
-    color:#111827;
-  }
-  .drawerClose{
-    background:#eef4ff;
-    color:var(--primary);
-    border:1px solid #d8e6ff;
-    padding:8px 10px;
-    border-radius:10px;
-    cursor:pointer;
-    font-weight:900;
-  }
-  .drawerChip{
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    padding:8px 10px;
-    border-radius:999px;
-    border:1px solid var(--border);
-    background:#fff;
-    color:#111827;
-    font-size:12px;
-    font-weight:900;
-    width:fit-content;
-  }
-  .drawerNav{
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-  }
-  .drawerNav button{
-    width:100%;
-    justify-content:flex-start;
-  }
-  .drawerSep{
-    border:none;
-    border-top:1px solid var(--border);
-    margin:6px 0;
-  }
-
   .wrap{ max-width:1200px; margin:0 auto; padding:18px; }
 
-  /* ===== Tabs (desktop) ===== */
   .tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
 
   .tabBtn{
@@ -180,10 +110,6 @@
     color:#fff;
     font-weight:800;
     min-height:40px;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
   }
   button.secondary{ background:var(--dark); }
   button.ghost{ background:#eef4ff; color:var(--primary); }
@@ -295,15 +221,85 @@
     gap:6px;
   }
 
+  /* ===== Drawer (somente mobile) ===== */
+  .drawerBackdrop{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,.45);
+    display:none;
+    z-index:2500;
+  }
+  .drawer{
+    position:absolute;
+    top:0; left:0;
+    width:min(340px, 88vw);
+    height:100%;
+    background:#fff;
+    border-right:1px solid var(--border);
+    box-shadow:var(--shadow);
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .drawerTop{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .drawerTitle{
+    font-weight:900;
+    color:var(--dark);
+    font-size:16px;
+  }
+  .drawerClose{
+    background:#eef2f7;
+    color:#111827;
+    border:1px solid var(--border);
+    border-radius:10px;
+    min-height:38px;
+  }
+  .drawerUser{
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+  }
+  .drawerUser .chip{ color:#111827; background:#f3f4f6; border-color:#e5e7eb; }
+  .drawerNav{
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .drawerNav button{
+    background:#fff;
+    color:#111827;
+    border:1px solid var(--border);
+    text-align:left;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .drawerNav button.active{
+    background:var(--primary);
+    color:#fff;
+    border-color:var(--primary);
+  }
+  .drawerFooter{
+    margin-top:auto;
+    padding-top:12px;
+    border-top:1px solid var(--border);
+    color:#6b7280;
+    font-size:12px;
+    font-weight:800;
+  }
+
+  .loadingLine{
+    display:none;
+    font-size:12px;
+    font-weight:900;
+    color:var(--muted);
+  }
+
   /* ===== Mobile behaviour ===== */
   @media (max-width: 760px){
     header{ align-items:flex-start; }
-    .hdrRight{ display:none; } /* esconde barra grande no mobile */
+    .hdrRight{ display:none; }
     .menuBtn{ display:inline-flex; align-items:center; justify-content:center; }
     .wrap{ padding:12px; }
     .productsGrid{ grid-template-columns:1fr; }
-    /* no mobile vamos esconder os tabs e controlar tudo pelo menu */
-    .tabs{ display:none; }
   }
 </style>
 </head>
@@ -327,54 +323,51 @@
   </div>
 
   <!-- Mobile button -->
-  <button class="menuBtn" id="btnMenuMobile" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+  <button class="menuBtn" id="btnMenuMobile" onclick="toggleDrawer(true)" aria-label="Menu">☰</button>
 </header>
 
-<!-- ===== Drawer (MOBILE) ===== -->
-<div class="drawerBackdrop" id="drawerBackdrop" onclick="closeMobileMenuByBackdrop(event)">
-  <div class="drawer" role="dialog" aria-modal="true" aria-label="Menu" onclick="event.stopPropagation()">
-    <div class="drawerHeader">
+<!-- Drawer (somente celular) -->
+<div class="drawerBackdrop" id="drawerBackdrop" onclick="toggleDrawer(false)">
+  <div class="drawer" onclick="event.stopPropagation()">
+    <div class="drawerTop">
       <div class="drawerTitle">Menu</div>
-      <button class="drawerClose" onclick="toggleMobileMenu()">Fechar</button>
+      <button class="drawerClose" onclick="toggleDrawer(false)">Fechar</button>
     </div>
 
-    <span class="drawerChip" id="chipUserMobile">—</span>
-
-    <div class="drawerNav">
-      <!-- ✅ NOVO: Principal -->
-      <button class="ghost" id="btnPrincipalMobile" onclick="abrirMobilePagina('principal')">Principal</button>
-      <button class="ghost" id="btnItensMobile" onclick="abrirMobilePagina('itens')">Itens</button>
-      <button class="ghost" id="btnDashboardMobile" onclick="abrirMobilePagina('dashboard')">Dashboard</button>
+    <div class="drawerUser">
+      <span class="chip" id="chipUserMobile">—</span>
     </div>
 
-    <hr class="drawerSep">
+    <div class="drawerNav" id="drawerNavBase">
+      <button id="navPrincipal" onclick="abrirMobilePagina('principal')">Principal <span>›</span></button>
+      <button id="navItens" onclick="abrirMobilePagina('itens')">Itens <span>›</span></button>
+      <button id="navDashboard" onclick="abrirMobilePagina('dashboard')">Dashboard <span>›</span></button>
+    </div>
 
-    <!-- ✅ NOVO: Relatórios e Usuários dentro do menu (somente ADMIN) -->
+    <hr id="drawerAdminSep" style="display:none; margin:8px 0;">
+
     <div class="drawerNav" id="drawerAdminNav" style="display:none;">
-      <button class="ghost" onclick="abrirMobilePagina('relatorios')">Relatórios</button>
-      <button class="ghost" onclick="abrirMobilePagina('usuarios')">Usuários</button>
+      <button id="navRelatorios" onclick="abrirMobilePagina('relatorios')">Relatórios <span>›</span></button>
+      <button id="navUsuarios" onclick="abrirMobilePagina('usuarios')">Usuários <span>›</span></button>
+      <button class="ghost" id="btnExportCSVMobile" onclick="exportarCSVHistorico()">Exportar CSV <span>›</span></button>
+      <button class="ghost" id="btnBackupJSONMobile" onclick="exportarJSON()">Backup JSON <span>›</span></button>
+      <button class="ghost" id="btnImportJSONMobile" onclick="importarJSON()">Importar <span>›</span></button>
     </div>
 
-    <hr class="drawerSep" id="drawerAdminSep" style="display:none;">
-
-    <!-- Admin actions (export/import) (somente admin) -->
     <div class="drawerNav">
-      <button class="ghost" id="btnExportCSVMobile" onclick="exportarCSVHistorico()">Exportar CSV</button>
-      <button class="ghost" id="btnBackupJSONMobile" onclick="exportarJSON()">Backup JSON</button>
-      <button class="ghost" id="btnImportJSONMobile" onclick="importarJSON()">Importar</button>
-      <button class="danger" onclick="sair()">Sair</button>
+      <button class="danger" onclick="sair()">Sair <span>›</span></button>
     </div>
 
-    <div class="hint" style="margin-top:auto">
-      No celular, use ☰ para navegar entre <b>Principal</b>, <b>Itens</b>, <b>Dashboard</b> e (Admin) <b>Relatórios</b>/<b>Usuários</b>.
+    <div class="drawerFooter">
+      Desenvolvido por <b>Joaquim Magliano</b>
     </div>
   </div>
 </div>
 
 <div class="wrap">
 
-  <!-- Tabs (DESKTOP) -->
-  <div class="tabs">
+  <!-- Tabs (DESKTOP normal) -->
+  <div class="tabs" id="tabsDesktop">
     <button class="tabBtn active" id="tabBtnEstoque" onclick="setTab('estoque')">Estoque</button>
     <button class="tabBtn" id="tabBtnRelatorios" onclick="setTab('relatorios')">Relatórios</button>
     <button class="tabBtn" id="tabBtnUsuarios" onclick="setTab('usuarios')">Usuários</button>
@@ -383,8 +376,9 @@
   <!-- ======== ABA ESTOQUE ======== -->
   <div id="tabEstoque">
     <div class="gridTop">
-      <div class="panel" id="estoquePanelLeft">
-        <!-- ✅ PRINCIPAL (mobile): só cadastro -->
+      <div class="panel">
+
+        <!-- PRINCIPAL (CELULAR): só CADASTRO -->
         <div id="cadastroArea">
           <h3>Cadastro de Produto</h3>
 
@@ -409,8 +403,10 @@
             <input type="file" id="imagemFile" accept="image/*" capture="environment" style="width:100%">
           </div>
 
+          <div class="loadingLine" id="loadingCadastro">Processando foto...</div>
+
           <div class="row" style="margin-top:10px;">
-            <button onclick="cadastrarProduto()">Cadastrar</button>
+            <button id="btnCadastrar" onclick="cadastrarProduto()">Cadastrar</button>
             <button class="secondary" onclick="limparCampos()">Limpar</button>
             <span class="hint">No celular, o campo de imagem abre a câmera.</span>
           </div>
@@ -420,9 +416,10 @@
           </div>
         </div>
 
-        <!-- ✅ ITENS (mobile): pesquisa + prateleira -->
-        <div id="pesquisaArea" style="margin-top:12px;">
+        <!-- ITENS (CELULAR): só PESQUISA + PRATELEIRA -->
+        <div id="pesquisaArea">
           <hr>
+
           <h3>Pesquisar / Filtrar</h3>
           <div class="row">
             <input id="busca" placeholder="Buscar por nome, categoria ou ID..." style="flex:1; min-width:260px;">
@@ -462,6 +459,7 @@
         </div>
       </div>
 
+      <!-- DASHBOARD -->
       <div class="panel" id="dashboardPanel">
         <h3>Dashboard</h3>
         <div class="kpis">
@@ -500,7 +498,6 @@
       </div>
     </div>
 
-    <!-- ✅ ITENS CADASTRADOS (mostra só na página ITENS no mobile) -->
     <div class="productsGrid" id="lista"></div>
   </div>
 
@@ -643,6 +640,7 @@
       <div class="split" style="margin-top:10px;">
         <div>
           <input type="file" id="editImagemFile" accept="image/*" capture="environment" style="width:100%">
+          <div class="loadingLine" id="loadingEdit">Processando foto...</div>
           <div class="hint">Se não escolher imagem, mantém a atual.</div>
         </div>
         <div>
@@ -680,6 +678,7 @@
         </div>
         <div style="flex:1; min-width:220px;">
           <input type="file" id="saidaFotoFile" accept="image/*" capture="user" style="width:100%">
+          <div class="loadingLine" id="loadingSaida">Processando foto...</div>
           <div class="hint" style="margin-top:6px;">No celular, abre a câmera (selfie). No PC, selecione uma imagem.</div>
         </div>
       </div>
@@ -711,7 +710,7 @@
 
 <script>
 /* ================== STORAGE ================== */
-const STORAGE_KEY = "ALMOX_ERP_V9_MOBILE_PAGES_DRAWER";
+const STORAGE_KEY = "ALMOX_ERP_V8_QTD_CADASTRO_MOBILE_MENU";
 let state = {
   lastId: 0,
   produtos: [],
@@ -719,7 +718,7 @@ let state = {
   historico: [],
   users: [],
   session: null,
-  mobileView: null // "principal" | "itens" | "dashboard" | "relatorios" | "usuarios" | null
+  mobileView: "principal"
 };
 
 function salvar(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -735,7 +734,7 @@ function carregar(){
       state.users = state.users || [];
       state.session = state.session || null;
       state.lastId = state.lastId || 0;
-      state.mobileView = state.mobileView || null;
+      state.mobileView = state.mobileView || "principal";
     }catch(e){}
   }
 }
@@ -784,33 +783,23 @@ function currentRole(){ return state.session ? state.session.role : "—"; }
 function garantirSemCategoria(){
   if(!state.categorias.includes("SEM CATEGORIA")) state.categorias.push("SEM CATEGORIA");
 }
-
-/* ================== MOBILE NAV ================== */
-function isMobile(){ return window.matchMedia && window.matchMedia("(max-width: 760px)").matches; }
-
-function toggleMobileMenu(){
-  const b = document.getElementById("drawerBackdrop");
-  if(!b) return;
-  b.style.display = (b.style.display === "none" || !b.style.display) ? "block" : "none";
-}
-function closeMobileMenuByBackdrop(){ const b = document.getElementById("drawerBackdrop"); if(b) b.style.display = "none"; }
-
-function abrirMobilePagina(view){
-  if(!isMobile()) return;
-  // bloqueia rel/usuarios se não for admin
-  if((view === "relatorios" || view === "usuarios") && !isAdmin()){
-    alert("Somente ADMIN pode acessar.");
-    return;
-  }
-  state.mobileView = view;
-  salvar();
-  aplicarLayoutMobile();
-  toggleMobileMenu();
-  // atualiza o "nome azul" (tabs -> vamos reaproveitar o botão azul do estoque no desktop)
-  setMobileTitle(view);
-  document.getElementById("tabEstoque").scrollIntoView({behavior:"smooth", block:"start"});
+function setLoading(id, on){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.style.display = on ? "block" : "none";
 }
 
+/* ================== MOBILE CHECK ================== */
+function isMobile(){
+  return window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
+}
+
+/* ================== DRAWER (somente mobile) ================== */
+function toggleDrawer(open){
+  const d = document.getElementById("drawerBackdrop");
+  if(!d) return;
+  d.style.display = open ? "block" : "none";
+}
 function setMobileTitle(view){
   const map = {
     principal: "Principal",
@@ -820,97 +809,73 @@ function setMobileTitle(view){
     usuarios: "Usuários"
   };
   const label = map[view] || "Principal";
-
-  // no desktop isso não mexe; no mobile a gente troca o texto do botão ativo (Estoque)
   const btn = document.getElementById("tabBtnEstoque");
-  if(btn) btn.textContent = label;
+  if(btn && isMobile()) btn.textContent = label;
+}
+function highlightDrawer(view){
+  const ids = ["principal","itens","dashboard","relatorios","usuarios"];
+  ids.forEach(k=>{
+    const el = document.getElementById("nav"+k.charAt(0).toUpperCase()+k.slice(1));
+    if(el) el.classList.toggle("active", state.mobileView === k);
+  });
+}
+function abrirMobilePagina(view){
+  if(!isMobile()) return;
+
+  if((view === "relatorios" || view === "usuarios") && !isAdmin()){
+    alert("Somente ADMIN pode acessar.");
+    return;
+  }
+  state.mobileView = view;
+  salvar();
+  aplicarLayoutMobile();
+  highlightDrawer(view);
+  toggleDrawer(false);
+  setTimeout(()=>window.scrollTo({top:0, behavior:"smooth"}), 50);
 }
 
-function aplicarLayoutMobile(){
-  const chipText = `${currentUser()} • ${currentRole()}`;
-  const chipD = document.getElementById("chipUser");
-  if(chipD) chipD.textContent = chipText;
-  const chipM = document.getElementById("chipUserMobile");
-  if(chipM) chipM.textContent = chipText;
+/* ================== IMAGEM (ANTI TRAVAMENTO NO CELULAR) ================== */
+async function fileToCompressedDataURL(file, opts = {}){
+  const {
+    maxW = 1280,
+    maxH = 1280,
+    quality = 0.72,
+    mime = "image/jpeg"
+  } = opts;
 
-  // admin nav
-  const adminNav = document.getElementById("drawerAdminNav");
-  const adminSep = document.getElementById("drawerAdminSep");
-  if(adminNav) adminNav.style.display = isAdmin() ? "flex" : "none";
-  if(adminSep) adminSep.style.display = isAdmin() ? "block" : "none";
-
-  // ações admin (export/import) no drawer
-  const adminBtns = ["btnExportCSVMobile","btnBackupJSONMobile","btnImportJSONMobile"];
-  adminBtns.forEach(id=>{
-    const el = document.getElementById(id);
-    if(el) el.style.display = isAdmin() ? "inline-flex" : "none";
+  const dataURL = await new Promise((resolve, reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
   });
 
-  // áreas
-  const cadastro = document.getElementById("cadastroArea");
-  const pesquisa = document.getElementById("pesquisaArea");
-  const dash = document.getElementById("dashboardPanel");
-  const lista = document.getElementById("lista");
+  const img = await new Promise((resolve, reject)=>{
+    const i = new Image();
+    i.onload = ()=>resolve(i);
+    i.onerror = reject;
+    i.src = dataURL;
+  });
 
-  if(isMobile()){
-    // no mobile os tabs somem e a navegação é via drawer.
-    // comportamento pedido:
-    // Principal: só cadastro (sem itens, sem dashboard, sem pesquisa)
-    // Itens: pesquisa + lista
-    // Dashboard: dashboard
-    // Relatórios: mostra tabRelatorios
-    // Usuários: mostra tabUsuarios
+  let w = img.width, h = img.height;
+  const ratio = Math.min(maxW / w, maxH / h, 1);
+  const nw = Math.round(w * ratio);
+  const nh = Math.round(h * ratio);
 
-    // garante que estamos na área "estoque" (container principal)
-    document.getElementById("tabRelatorios").style.display = "none";
-    document.getElementById("tabUsuarios").style.display = "none";
-    document.getElementById("tabEstoque").style.display = "block";
+  const canvas = document.createElement("canvas");
+  canvas.width = nw;
+  canvas.height = nh;
 
-    // define default
-    if(!state.mobileView) state.mobileView = "principal";
+  const ctx = canvas.getContext("2d", { alpha:false });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, 0, nw, nh);
 
-    const v = state.mobileView;
-    setMobileTitle(v);
+  const out = canvas.toDataURL(mime, quality);
 
-    if(v === "principal"){
-      if(cadastro) cadastro.style.display = "block";
-      if(pesquisa) pesquisa.style.display = "none";
-      if(lista) lista.style.display = "none";
-      if(dash) dash.style.display = "none";
-    }else if(v === "itens"){
-      if(cadastro) cadastro.style.display = "none";
-      if(pesquisa) pesquisa.style.display = "block";
-      if(lista) lista.style.display = "grid";
-      if(dash) dash.style.display = "none";
-    }else if(v === "dashboard"){
-      if(cadastro) cadastro.style.display = "none";
-      if(pesquisa) pesquisa.style.display = "none";
-      if(lista) lista.style.display = "none";
-      if(dash) dash.style.display = "block";
-    }else if(v === "relatorios"){
-      // troca para a aba relatórios (somente admin)
-      document.getElementById("tabEstoque").style.display = "none";
-      document.getElementById("tabUsuarios").style.display = "none";
-      document.getElementById("tabRelatorios").style.display = "block";
-      renderHistorico();
-    }else if(v === "usuarios"){
-      document.getElementById("tabEstoque").style.display = "none";
-      document.getElementById("tabRelatorios").style.display = "none";
-      document.getElementById("tabUsuarios").style.display = "block";
-      renderUsuarios();
-    }
-  }else{
-    // desktop: volta tudo normal (tabs reais)
-    setMobileTitle("estoque");
-    state.mobileView = null;
-    document.getElementById("tabEstoque").style.display = "block";
-    if(cadastro) cadastro.style.display = "block";
-    if(pesquisa) pesquisa.style.display = "block";
-    if(lista) lista.style.display = "grid";
-    if(dash) dash.style.display = "block";
-  }
+  canvas.width = 1; canvas.height = 1;
+  return out;
 }
-window.addEventListener("resize", aplicarLayoutMobile);
 
 /* ================== UNIDADES / LITROS ================== */
 function parseUnidade(unidadeRaw){
@@ -923,7 +888,7 @@ function parseUnidade(unidadeRaw){
 
   const m = ul.match(/^(\d+(?:[.,]\d+)?)\s*(l|litro|litros)$/i);
   if(m){
-    const fator = Number(String(m[1]).replace(",","."));
+    const fator = Number(String(m[1]).replace(",",".")); // 10L => fator 10
     if(Number.isFinite(fator) && fator > 0){
       return { base:"L", fator:fator, display:"L", raw:u };
     }
@@ -941,13 +906,11 @@ function validarQuantidadePorUnidade(qtdBase, unidadeRaw){
   }
   return {ok:true, msg:""};
 }
-
 function unidadeParaExibirProduto(p){
   const info = parseUnidade(p.unidade);
   if(info.base === "L") return "L";
   return p.unidade || "un";
 }
-
 function promptLabelUnidade(p){
   const info = parseUnidade(p.unidade);
   if(info.base === "L") return "L";
@@ -1016,7 +979,7 @@ function entrar(){
 }
 function sair(){ state.session = null; salvar(); location.reload(); }
 
-/* ================== TABS / PERMISSÕES (DESKTOP) ================== */
+/* ================== TABS / PERMISSÕES (DESKTOP normal) ================== */
 function setTab(tab){
   if(!isAdmin()) tab = "estoque";
 
@@ -1032,11 +995,6 @@ function setTab(tab){
   document.getElementById("tabBtnRelatorios").classList.toggle("active", tab==="relatorios");
   document.getElementById("tabBtnUsuarios").classList.toggle("active", tab==="usuarios");
 
-  // texto no desktop volta "Estoque"
-  if(!isMobile()){
-    document.getElementById("tabBtnEstoque").textContent = "Estoque";
-  }
-
   if(tab==="relatorios") renderHistorico();
   if(tab==="usuarios") renderUsuarios();
 }
@@ -1047,10 +1005,15 @@ function atualizarUIPosLogin(){
   const chipM = document.getElementById("chipUserMobile");
   if(chipM) chipM.textContent = chipText;
 
+  // Admin drawer area
+  document.getElementById("drawerAdminNav").style.display = isAdmin() ? "flex" : "none";
+  document.getElementById("drawerAdminSep").style.display = isAdmin() ? "block" : "none";
+
+  // desktop tabs admin
   if(!isAdmin()){
     document.getElementById("tabBtnRelatorios").style.display = "none";
     document.getElementById("tabBtnUsuarios").style.display = "none";
-    if(!isMobile()) setTab("estoque");
+    setTab("estoque");
   }else{
     document.getElementById("tabBtnRelatorios").style.display = "inline-block";
     document.getElementById("tabBtnUsuarios").style.display = "inline-block";
@@ -1061,10 +1024,84 @@ function atualizarUIPosLogin(){
   document.getElementById("btnBackupJSON").style.display = isAdmin() ? "inline-block" : "none";
   document.getElementById("btnImportJSON").style.display = isAdmin() ? "inline-block" : "none";
 
+  // mobile buttons (drawer)
+  document.getElementById("btnExportCSVMobile").style.display = isAdmin() ? "inline-flex" : "none";
+  document.getElementById("btnBackupJSONMobile").style.display = isAdmin() ? "inline-flex" : "none";
+  document.getElementById("btnImportJSONMobile").style.display = isAdmin() ? "inline-flex" : "none";
+
+  document.getElementById("usuariosAdminArea").style.display = isAdmin() ? "block" : "none";
+
   atualizarDatalistCategorias();
   atualizarTudo();
   aplicarLayoutMobile();
 }
+
+/* ================== MOBILE LAYOUT (SÓ NO CELULAR) ================== */
+function aplicarLayoutMobile(){
+  const tabs = document.getElementById("tabsDesktop");
+  const cadastro = document.getElementById("cadastroArea");
+  const pesquisa = document.getElementById("pesquisaArea");
+  const dash = document.getElementById("dashboardPanel");
+  const lista = document.getElementById("lista");
+
+  const tabEstoque = document.getElementById("tabEstoque");
+  const tabRel = document.getElementById("tabRelatorios");
+  const tabUsr = document.getElementById("tabUsuarios");
+
+  if(isMobile()){
+    if(tabs) tabs.style.display = "none";
+
+    const v = state.mobileView || "principal";
+    setMobileTitle(v);
+    highlightDrawer(v);
+
+    // sempre zera visibilidades
+    tabEstoque.style.display = "none";
+    tabRel.style.display = "none";
+    tabUsr.style.display = "none";
+    if(cadastro) cadastro.style.display = "none";
+    if(pesquisa) pesquisa.style.display = "none";
+    if(lista) lista.style.display = "none";
+    if(dash) dash.style.display = "none";
+
+    if(v === "principal"){
+      tabEstoque.style.display = "block";
+      if(cadastro) cadastro.style.display = "block";
+    }
+    if(v === "itens"){
+      tabEstoque.style.display = "block";
+      if(pesquisa) pesquisa.style.display = "block";
+      if(lista) lista.style.display = "grid";
+    }
+    if(v === "dashboard"){
+      tabEstoque.style.display = "block";
+      if(dash) dash.style.display = "block";
+    }
+    if(v === "relatorios"){
+      tabRel.style.display = "block";
+      renderHistorico();
+    }
+    if(v === "usuarios"){
+      tabUsr.style.display = "block";
+      renderUsuarios();
+    }
+  }else{
+    // desktop: tudo normal
+    if(tabs) tabs.style.display = "flex";
+    document.getElementById("tabBtnEstoque").textContent = "Estoque";
+
+    // volta o padrão do desktop
+    if(cadastro) cadastro.style.display = "block";
+    if(pesquisa) pesquisa.style.display = "block";
+    if(lista) lista.style.display = "grid";
+    if(dash) dash.style.display = "block";
+
+    // se estiver em mobile view, força voltar pro estoque no desktop
+    setTab("estoque");
+    toggleDrawer(false);
+  }
+}
+window.addEventListener("resize", aplicarLayoutMobile);
 
 /* ================== LOCAL / PRATELEIRA ================== */
 function limparFiltroLocal(){
@@ -1214,7 +1251,7 @@ function limparFiltros(){
   renderProdutos();
 }
 
-function cadastrarProduto(){
+async function cadastrarProduto(){
   const nome = norm(document.getElementById("nome").value);
   const unidade = norm(document.getElementById("unidade").value) || "un";
   const categoria = norm(document.getElementById("categoria").value);
@@ -1264,14 +1301,31 @@ function cadastrarProduto(){
     atualizarDatalistCategorias();
     atualizarTudo();
     limparCampos();
-    // se estiver no mobile e em "itens", atualiza lista; se estiver no principal, não mostra itens mesmo assim
-    aplicarLayoutMobile();
   };
 
   if(file){
-    const reader = new FileReader();
-    reader.onload = (e)=>{ prod.imagemBase64 = e.target.result; finalizar(); };
-    reader.readAsDataURL(file);
+    document.getElementById("btnCadastrar").disabled = true;
+    setLoading("loadingCadastro", true);
+
+    try{
+      if(isMobile()){
+        prod.imagemBase64 = await fileToCompressedDataURL(file, { maxW:1280, maxH:1280, quality:0.72 });
+      }else{
+        // desktop: original (sem compressão)
+        const reader = new FileReader();
+        prod.imagemBase64 = await new Promise((resolve,reject)=>{
+          reader.onload = (e)=>resolve(e.target.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+    }catch(e){
+      prod.imagemBase64 = placeholderImg();
+    }finally{
+      setLoading("loadingCadastro", false);
+      document.getElementById("btnCadastrar").disabled = false;
+    }
+    finalizar();
   }else{
     finalizar();
   }
@@ -1304,7 +1358,7 @@ function entradaEstoque(id){
   atualizarTudo();
 }
 
-/* ================== SAÍDA COM FOTO OBRIGATÓRIA ================== */
+/* ================== SAÍDA COM FOTO OBRIGATÓRIA (com compressão no celular) ================== */
 let pendingSaida = null;
 
 function saidaEstoque(id){
@@ -1333,6 +1387,7 @@ function abrirModalFoto(){
   document.getElementById("saidaObs").value = "";
   document.getElementById("saidaFotoFile").value = "";
   document.getElementById("btnConfirmarFoto").disabled = true;
+  setLoading("loadingSaida", false);
   setFotoPreview("");
   document.getElementById("fotoBackdrop").style.display = "flex";
 }
@@ -1355,11 +1410,12 @@ function setFotoPreview(base64){
 function limparFoto(){
   document.getElementById("saidaFotoFile").value = "";
   document.getElementById("btnConfirmarFoto").disabled = true;
+  setLoading("loadingSaida", false);
   if(pendingSaida) pendingSaida.fotoBase64 = "";
   setFotoPreview("");
 }
 
-document.getElementById("saidaFotoFile").addEventListener("change", (ev)=>{
+document.getElementById("saidaFotoFile").addEventListener("change", async (ev)=>{
   const file = ev.target.files && ev.target.files[0];
   if(!file){
     document.getElementById("btnConfirmarFoto").disabled = true;
@@ -1367,15 +1423,34 @@ document.getElementById("saidaFotoFile").addEventListener("change", (ev)=>{
     setFotoPreview("");
     return;
   }
-  const reader = new FileReader();
-  reader.onload = (e)=>{
-    const base64 = e.target.result;
+
+  document.getElementById("btnConfirmarFoto").disabled = true;
+  setLoading("loadingSaida", true);
+
+  try{
+    let base64 = "";
+    if(isMobile()){
+      base64 = await fileToCompressedDataURL(file, { maxW:900, maxH:900, quality:0.70 });
+    }else{
+      const reader = new FileReader();
+      base64 = await new Promise((resolve,reject)=>{
+        reader.onload = (e)=>resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
     if(!pendingSaida) pendingSaida = {};
     pendingSaida.fotoBase64 = base64;
     setFotoPreview(base64);
     document.getElementById("btnConfirmarFoto").disabled = false;
-  };
-  reader.readAsDataURL(file);
+  }catch(e){
+    alert("Não deu para processar a foto. Tente outra.");
+    if(pendingSaida) pendingSaida.fotoBase64 = "";
+    setFotoPreview("");
+    document.getElementById("btnConfirmarFoto").disabled = true;
+  }finally{
+    setLoading("loadingSaida", false);
+  }
 });
 
 function confirmarSaidaComFoto(){
@@ -1441,12 +1516,13 @@ function abrirEdit(id){
   document.getElementById("editLocalizacao").value = p.localizacao;
   document.getElementById("editImagemFile").value = "";
   document.getElementById("editMotivo").value = "";
+  setLoading("loadingEdit", false);
 
   document.getElementById("editBackdrop").style.display = "flex";
 }
 function fecharEdit(){ document.getElementById("editBackdrop").style.display = "none"; }
 
-function salvarEdicao(){
+async function salvarEdicao(){
   const id = document.getElementById("editId").value;
   const p = state.produtos.find(x=>x.id===id);
   if(!p) return;
@@ -1465,41 +1541,51 @@ function salvarEdicao(){
 
   const antes = {...p};
 
-  const aplicar = () => {
-    p.nome = nome;
-    p.unidade = unidade;
-    p.categoria = categoria;
-    p.localizacao = localizacao;
-    p.updatedAt = nowISO();
-    salvar();
-
-    const mud = [];
-    if(antes.nome !== p.nome) mud.push(`nome: "${antes.nome}"→"${p.nome}"`);
-    if(antes.unidade !== p.unidade) mud.push(`unidade: "${antes.unidade}"→"${p.unidade}"`);
-    if(antes.categoria !== p.categoria) mud.push(`categoria: "${antes.categoria}"→"${p.categoria}"`);
-    if(antes.localizacao !== p.localizacao) mud.push(`local: "${antes.localizacao}"→"${p.localizacao}"`);
-    if(antes.imagemBase64 !== p.imagemBase64) mud.push(`imagem: alterada`);
-
-    logEvento({
-      acao:"EDITOU_PRODUTO",
-      produtoId:p.id, produtoNome:p.nome, categoria:p.categoria,
-      qtd:"", antes:antes.estoque, depois:p.estoque,
-      detalhes: (mud.length ? mud.join(" | ") : "Sem mudanças") + (motivo ? ` | Motivo: ${motivo}` : "")
-    });
-
-    atualizarDatalistCategorias();
-    atualizarTudo();
-    fecharEdit();
-  };
-
   const file = document.getElementById("editImagemFile").files[0];
   if(file){
-    const reader = new FileReader();
-    reader.onload = (e)=>{ p.imagemBase64 = e.target.result; aplicar(); };
-    reader.readAsDataURL(file);
-  }else{
-    aplicar();
+    setLoading("loadingEdit", true);
+    try{
+      if(isMobile()){
+        p.imagemBase64 = await fileToCompressedDataURL(file, { maxW:1280, maxH:1280, quality:0.72 });
+      }else{
+        const reader = new FileReader();
+        p.imagemBase64 = await new Promise((resolve,reject)=>{
+          reader.onload = (e)=>resolve(e.target.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+    }catch(e){
+      alert("Falha ao processar a imagem.");
+    }finally{
+      setLoading("loadingEdit", false);
+    }
   }
+
+  p.nome = nome;
+  p.unidade = unidade;
+  p.categoria = categoria;
+  p.localizacao = localizacao;
+  p.updatedAt = nowISO();
+  salvar();
+
+  const mud = [];
+  if(antes.nome !== p.nome) mud.push(`nome: "${antes.nome}"→"${p.nome}"`);
+  if(antes.unidade !== p.unidade) mud.push(`unidade: "${antes.unidade}"→"${p.unidade}"`);
+  if(antes.categoria !== p.categoria) mud.push(`categoria: "${antes.categoria}"→"${p.categoria}"`);
+  if(antes.localizacao !== p.localizacao) mud.push(`local: "${antes.localizacao}"→"${p.localizacao}"`);
+  if(antes.imagemBase64 !== p.imagemBase64) mud.push(`imagem: alterada`);
+
+  logEvento({
+    acao:"EDITOU_PRODUTO",
+    produtoId:p.id, produtoNome:p.nome, categoria:p.categoria,
+    qtd:"", antes:antes.estoque, depois:p.estoque,
+    detalhes: (mud.length ? mud.join(" | ") : "Sem mudanças") + (motivo ? ` | Motivo: ${motivo}` : "")
+  });
+
+  atualizarDatalistCategorias();
+  atualizarTudo();
+  fecharEdit();
 }
 
 /* ================== KPIs / ATUALIZAÇÃO GLOBAL ================== */
@@ -1523,7 +1609,6 @@ function atualizarTudo(){
   renderPrateleira();
   if(isAdmin()) renderHistorico();
   if(isAdmin()) renderUsuarios();
-  aplicarLayoutMobile();
 }
 
 /* ================== RENDER PRODUTOS ================== */
@@ -1600,6 +1685,7 @@ function limparFiltrosRel(){
   document.getElementById("relAcao").value = "";
   renderHistorico();
 }
+
 function getHistoricoFiltrado(){
   const termo = normLower(document.getElementById("relBusca").value || "");
   const acao = norm(document.getElementById("relAcao").value || "");
@@ -1614,6 +1700,7 @@ function getHistoricoFiltrado(){
   }
   return linhas;
 }
+
 function renderHistorico(){
   const tbody = document.getElementById("tabelaHistorico");
   const cont = document.getElementById("relContador");
@@ -1644,6 +1731,7 @@ function renderHistorico(){
 
   cont.textContent = `Registros: ${linhas.length} (total: ${state.historico.length})`;
 }
+
 function verFotoHistorico(idx){
   const linhas = getHistoricoFiltrado();
   const x = linhas[idx];
@@ -1654,6 +1742,7 @@ function verFotoHistorico(idx){
   document.getElementById("viewFotoMeta").textContent = `${x.data} • ${x.usuario} • ${x.acao} • ${x.produtoNome} • Quem pegou: ${x.quemPegou}`;
   document.getElementById("viewFotoBackdrop").style.display = "flex";
 }
+
 function fecharViewFoto(){ document.getElementById("viewFotoBackdrop").style.display = "none"; }
 
 function limparHistorico(){
@@ -1663,6 +1752,7 @@ function limparHistorico(){
   salvar();
   renderHistorico();
 }
+
 function exportarCSVHistorico(){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1695,6 +1785,7 @@ function exportarCSVHistorico(){
 
 /* ================== USUÁRIOS ================== */
 function contarAdmins(){ return state.users.filter(u=>u.role==="ADMIN").length; }
+
 function renderUsuarios(){
   const tbody = document.getElementById("tabelaUsuarios");
   if(!tbody) return;
@@ -1715,6 +1806,7 @@ function renderUsuarios(){
     `;
   }).join("");
 }
+
 function criarUsuario(){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1736,6 +1828,7 @@ function criarUsuario(){
 
   renderUsuarios();
 }
+
 function removerUsuario(username){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1751,6 +1844,7 @@ function removerUsuario(username){
   logEvento({acao:"REMOVEU_USUARIO", detalhes:`Removeu usuário ${username}`});
   renderUsuarios();
 }
+
 function resetSenhaUsuario(username){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1782,6 +1876,7 @@ function exportarJSON(){
   a.remove();
   URL.revokeObjectURL(url);
 }
+
 function importarJSON(){
   if(!isAdmin()) return alert("Somente ADMIN pode fazer isso.");
 
@@ -1846,15 +1941,9 @@ if((state.users || []).length === 0){
 
 atualizarDatalistCategorias();
 atualizarTudo();
-
-// ✅ no mobile: começa na página "Principal" (cadastro)
-if(isMobile() && !state.mobileView){
-  state.mobileView = "principal";
-  salvar();
-}
 aplicarLayoutMobile();
+highlightDrawer(state.mobileView);
 </script>
 
 </body>
 </html>
-
