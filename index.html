@@ -35,7 +35,6 @@
   }
   .hdrLeft{display:flex; flex-direction:column; gap:4px;}
   .devby{font-weight:700; font-size:12px; color:rgba(255,255,255,.85);}
-
   .hdrRight{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
   .chip{
     background:rgba(255,255,255,.12);
@@ -46,7 +45,6 @@
     font-size:12px;
   }
 
-  /* ===== Mobile menu button ===== */
   .menuBtn{
     display:none;
     width:42px; height:40px;
@@ -59,7 +57,6 @@
   }
 
   .wrap{ max-width:1200px; margin:0 auto; padding:18px; }
-
   .tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
 
   .tabBtn{
@@ -221,7 +218,6 @@
     gap:6px;
   }
 
-  /* ===== Drawer (somente mobile) ===== */
   .drawerBackdrop{
     position:fixed; inset:0;
     background:rgba(0,0,0,.45);
@@ -256,13 +252,9 @@
     border-radius:10px;
     min-height:38px;
   }
-  .drawerUser{
-    display:flex; gap:8px; align-items:center; flex-wrap:wrap;
-  }
+  .drawerUser{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .drawerUser .chip{ color:#111827; background:#f3f4f6; border-color:#e5e7eb; }
-  .drawerNav{
-    display:flex; flex-direction:column; gap:8px;
-  }
+  .drawerNav{ display:flex; flex-direction:column; gap:8px; }
   .drawerNav button{
     background:#fff;
     color:#111827;
@@ -293,7 +285,6 @@
     color:var(--muted);
   }
 
-  /* ===== Mobile behaviour ===== */
   @media (max-width: 760px){
     header{ align-items:flex-start; }
     .hdrRight{ display:none; }
@@ -302,7 +293,6 @@
     .productsGrid{ grid-template-columns:1fr; }
   }
 
-  /* ===== Itens compactos (SÓ NO CELULAR / página Itens) ===== */
   @media (max-width: 760px){
     .productsGrid.compact5{
       grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
@@ -313,12 +303,8 @@
       box-shadow: 0 6px 14px rgba(0,0,0,0.08);
       cursor: pointer;
     }
-    .productsGrid.compact5 .cardImg{
-      height: 70px !important;
-    }
-    .productsGrid.compact5 .cardBody{
-      padding: 8px !important;
-    }
+    .productsGrid.compact5 .cardImg{ height: 70px !important; }
+    .productsGrid.compact5 .cardBody{ padding: 8px !important; }
     .productsGrid.compact5 .title{
       font-size: 12px !important;
       line-height: 1.1;
@@ -327,9 +313,7 @@
     .productsGrid.compact5 .meta,
     .productsGrid.compact5 .stock,
     .productsGrid.compact5 .actions,
-    .productsGrid.compact5 .hint{
-      display: none !important;
-    }
+    .productsGrid.compact5 .hint{ display: none !important; }
     .productsGrid.compact5 .badge{
       font-size: 10px !important;
       padding: 2px 8px !important;
@@ -345,7 +329,6 @@
     <div class="devby">Desenvolvido por Joaquim Magliano</div>
   </div>
 
-  <!-- Desktop actions -->
   <div class="hdrRight" id="hdrRightDesktop">
     <span class="chip" id="chipUser">—</span>
 
@@ -356,11 +339,9 @@
     <button class="danger" onclick="sair()">Sair</button>
   </div>
 
-  <!-- Mobile button -->
   <button class="menuBtn" id="btnMenuMobile" onclick="toggleDrawer(true)" aria-label="Menu">☰</button>
 </header>
 
-<!-- Drawer (somente celular) -->
 <div class="drawerBackdrop" id="drawerBackdrop" onclick="toggleDrawer(false)">
   <div class="drawer" onclick="event.stopPropagation()">
     <div class="drawerTop">
@@ -400,19 +381,16 @@
 
 <div class="wrap">
 
-  <!-- Tabs (DESKTOP normal) -->
   <div class="tabs" id="tabsDesktop">
     <button class="tabBtn active" id="tabBtnEstoque" onclick="setTab('estoque')">Estoque</button>
     <button class="tabBtn" id="tabBtnRelatorios" onclick="setTab('relatorios')">Relatórios</button>
     <button class="tabBtn" id="tabBtnUsuarios" onclick="setTab('usuarios')">Usuários</button>
   </div>
 
-  <!-- ======== ABA ESTOQUE ======== -->
   <div id="tabEstoque">
     <div class="gridTop">
       <div class="panel">
 
-        <!-- PRINCIPAL (CELULAR): só CADASTRO -->
         <div id="cadastroArea">
           <h3>Cadastro de Produto</h3>
 
@@ -450,7 +428,6 @@
           </div>
         </div>
 
-        <!-- ITENS (CELULAR): só PESQUISA + PRATELEIRA -->
         <div id="pesquisaArea">
           <hr>
 
@@ -493,7 +470,6 @@
         </div>
       </div>
 
-      <!-- DASHBOARD -->
       <div class="panel" id="dashboardPanel">
         <h3>Dashboard</h3>
         <div class="kpis">
@@ -535,7 +511,6 @@
     <div class="productsGrid" id="lista"></div>
   </div>
 
-  <!-- ======== ABA RELATÓRIOS (ADMIN ONLY) ======== -->
   <div id="tabRelatorios" style="display:none;">
     <div class="panel">
       <h3>Histórico de Movimentações e Auditoria</h3>
@@ -586,7 +561,6 @@
     </div>
   </div>
 
-  <!-- ======== ABA USUÁRIOS (ADMIN ONLY) ======== -->
   <div id="tabUsuarios" style="display:none;">
     <div class="panel">
       <h3>Usuários (Admin / Operador)</h3>
@@ -621,7 +595,7 @@
 
 </div>
 
-<!-- ======== MODAL LOGIN ======== -->
+<!-- LOGIN -->
 <div class="backdrop" id="loginBackdrop">
   <div class="modal">
     <div class="modalHeader">
@@ -654,7 +628,7 @@
   </div>
 </div>
 
-<!-- ======== MODAL EDITAR PRODUTO ======== -->
+<!-- EDIT -->
 <div class="backdrop" id="editBackdrop">
   <div class="modal">
     <div class="modalHeader">
@@ -693,7 +667,7 @@
   </div>
 </div>
 
-<!-- ======== MODAL FOTO OBRIGATÓRIA (SAÍDA) ======== -->
+<!-- FOTO SAÍDA -->
 <div class="backdrop" id="fotoBackdrop">
   <div class="modal">
     <div class="modalHeader">
@@ -728,7 +702,7 @@
   </div>
 </div>
 
-<!-- ======== MODAL VISUALIZAR FOTO (HISTÓRICO) ======== -->
+<!-- VIEW FOTO -->
 <div class="backdrop" id="viewFotoBackdrop">
   <div class="modal">
     <div class="modalHeader">
@@ -742,7 +716,7 @@
   </div>
 </div>
 
-<!-- ======== MODAL ITEM (VISUALIZAR GRANDE) ======== -->
+<!-- ITEM -->
 <div class="backdrop" id="itemBackdrop">
   <div class="modal">
     <div class="modalHeader">
@@ -867,7 +841,6 @@ function highlightDrawer(view){
 }
 function abrirMobilePagina(view){
   if(!isMobile()) return;
-
   if((view === "relatorios" || view === "usuarios") && !isAdmin()){
     alert("Somente ADMIN pode acessar.");
     return;
@@ -882,12 +855,7 @@ function abrirMobilePagina(view){
 
 /* ================== IMAGEM (ANTI TRAVAMENTO NO CELULAR) ================== */
 async function fileToCompressedDataURL(file, opts = {}){
-  const {
-    maxW = 1280,
-    maxH = 1280,
-    quality = 0.72,
-    mime = "image/jpeg"
-  } = opts;
+  const { maxW = 1280, maxH = 1280, quality = 0.72, mime = "image/jpeg" } = opts;
 
   const dataURL = await new Promise((resolve, reject)=>{
     const r = new FileReader();
@@ -1024,7 +992,7 @@ function entrar(){
 }
 function sair(){ state.session = null; salvar(); location.reload(); }
 
-/* ================== TABS / PERMISSÕES (DESKTOP normal) ================== */
+/* ================== TABS / PERMISSÕES (DESKTOP) ================== */
 function setTab(tab){
   if(!isAdmin()) tab = "estoque";
 
@@ -1050,11 +1018,9 @@ function atualizarUIPosLogin(){
   const chipM = document.getElementById("chipUserMobile");
   if(chipM) chipM.textContent = chipText;
 
-  // Admin drawer area
   document.getElementById("drawerAdminNav").style.display = isAdmin() ? "flex" : "none";
   document.getElementById("drawerAdminSep").style.display = isAdmin() ? "block" : "none";
 
-  // desktop tabs admin
   if(!isAdmin()){
     document.getElementById("tabBtnRelatorios").style.display = "none";
     document.getElementById("tabBtnUsuarios").style.display = "none";
@@ -1064,12 +1030,10 @@ function atualizarUIPosLogin(){
     document.getElementById("tabBtnUsuarios").style.display = "inline-block";
   }
 
-  // desktop buttons
   document.getElementById("btnExportCSV").style.display = isAdmin() ? "inline-block" : "none";
   document.getElementById("btnBackupJSON").style.display = isAdmin() ? "inline-block" : "none";
   document.getElementById("btnImportJSON").style.display = isAdmin() ? "inline-block" : "none";
 
-  // mobile buttons (drawer)
   document.getElementById("btnExportCSVMobile").style.display = isAdmin() ? "inline-flex" : "none";
   document.getElementById("btnBackupJSONMobile").style.display = isAdmin() ? "inline-flex" : "none";
   document.getElementById("btnImportJSONMobile").style.display = isAdmin() ? "inline-flex" : "none";
@@ -1081,7 +1045,7 @@ function atualizarUIPosLogin(){
   aplicarLayoutMobile();
 }
 
-/* ================== MOBILE LAYOUT (SÓ NO CELULAR) ================== */
+/* ================== MOBILE LAYOUT ================== */
 function aplicarLayoutMobile(){
   const tabs = document.getElementById("tabsDesktop");
   const cadastro = document.getElementById("cadastroArea");
@@ -1100,7 +1064,6 @@ function aplicarLayoutMobile(){
     setMobileTitle(v);
     highlightDrawer(v);
 
-    // sempre zera visibilidades
     tabEstoque.style.display = "none";
     tabRel.style.display = "none";
     tabUsr.style.display = "none";
@@ -1117,7 +1080,7 @@ function aplicarLayoutMobile(){
       tabEstoque.style.display = "block";
       if(pesquisa) pesquisa.style.display = "block";
       if(lista) lista.style.display = "grid";
-      renderProdutos(); // garante aplicar classe compact
+      renderProdutos();
     }
     if(v === "dashboard"){
       tabEstoque.style.display = "block";
@@ -1132,20 +1095,15 @@ function aplicarLayoutMobile(){
       renderUsuarios();
     }
   }else{
-    // desktop: tudo normal
     if(tabs) tabs.style.display = "flex";
     document.getElementById("tabBtnEstoque").textContent = "Estoque";
 
-    // volta o padrão do desktop
     if(cadastro) cadastro.style.display = "block";
     if(pesquisa) pesquisa.style.display = "block";
     if(lista) lista.style.display = "grid";
     if(dash) dash.style.display = "block";
 
-    // remove modo compacto
     if(lista) lista.classList.remove("compact5");
-
-    // se estiver em mobile view, força voltar pro estoque no desktop
     setTab("estoque");
     toggleDrawer(false);
   }
@@ -1194,17 +1152,27 @@ function abrirItemModal(id){
     </div>
   `;
 
+  /* ✅ AQUI está o principal:
+     os botões do modal do produto já chamam as funções que FECHAM o modal e ABREM o próximo */
   document.getElementById("itemModalFooter").innerHTML = `
     <button class="ghost" onclick="entradaEstoque('${p.id}')">+ Entrada</button>
-    <button class="ghost" onclick="saidaEstoque('${p.id}')">- Saída</button>
-    <button class="secondary" onclick="abrirEdit('${p.id}')">Editar</button>
+    <button class="ghost" onclick="saidaDiretaDoModal('${p.id}')">- Saída</button>
+    <button class="secondary" onclick="editarDiretoDoModal('${p.id}')">Editar</button>
     <button class="danger" onclick="excluirProduto('${p.id}'); fecharItemModal();">Excluir</button>
   `;
 
   document.getElementById("itemBackdrop").style.display = "flex";
 }
-function fecharItemModal(){
-  document.getElementById("itemBackdrop").style.display = "none";
+function fecharItemModal(){ document.getElementById("itemBackdrop").style.display = "none"; }
+
+/* ✅ WRAPPERS: fecha a tela do produto e abre a próxima */
+function saidaDiretaDoModal(id){
+  fecharItemModal();
+  setTimeout(()=>saidaEstoque(id), 0);
+}
+function editarDiretoDoModal(id){
+  fecharItemModal();
+  setTimeout(()=>abrirEdit(id), 0);
 }
 
 /* ================== LOCAL / PRATELEIRA ================== */
@@ -1461,7 +1429,7 @@ function entradaEstoque(id){
   atualizarTudo();
 }
 
-/* ================== SAÍDA COM FOTO OBRIGATÓRIA ================== */
+/* ================== SAÍDA COM FOTO ================== */
 let pendingSaida = null;
 
 function saidaEstoque(id){
@@ -1483,6 +1451,7 @@ function saidaEstoque(id){
   if(!norm(pegou)) return alert("Campo 'Quem pegou' é obrigatório.");
 
   pendingSaida = { produtoId: p.id, qtd: n, quemPegou: norm(pegou), fotoBase64:"" };
+
   abrirModalFoto();
 }
 
@@ -1743,7 +1712,6 @@ function renderProdutos(){
 
   document.getElementById("contador").textContent = `Mostrando ${lista.length} de ${state.produtos.length} produto(s).`;
 
-  // === modo compacto 5x (somente celular na página Itens) ===
   const grid = document.getElementById("lista");
   if(grid){
     grid.classList.toggle("compact5", isMobileItensView());
@@ -1851,7 +1819,6 @@ function verFotoHistorico(idx){
   document.getElementById("viewFotoMeta").textContent = `${x.data} • ${x.usuario} • ${x.acao} • ${x.produtoNome} • Quem pegou: ${x.quemPegou}`;
   document.getElementById("viewFotoBackdrop").style.display = "flex";
 }
-
 function fecharViewFoto(){ document.getElementById("viewFotoBackdrop").style.display = "none"; }
 
 function limparHistorico(){
@@ -2056,3 +2023,4 @@ highlightDrawer(state.mobileView);
 
 </body>
 </html>
+
